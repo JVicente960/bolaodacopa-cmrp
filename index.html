@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão da Copa</title>
+<style>
+:root{
+  --bg:#0a1410; --panel:#0f1f18; --line:#1f3b2d;
+  --fg:#eaf3ee; --muted:#8fae9d; --acc:#2ee87f; --acc2:#19c46a;
+  --gold:#ffd24a; --red:#ff5c5c;
+}
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Archivo',system-ui,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+.kicker{font-family:'Anton',sans-serif;letter-spacing:2px;color:var(--acc);font-size:13px}
+.title{font-family:'Anton',sans-serif;font-size:30px;line-height:1.05;margin:2px 0;letter-spacing:.5px;text-transform:uppercase}
+.h2{font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.5px;margin:0 0 10px;text-transform:uppercase}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:14px}
+.hd-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:16px 0}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.tab.on{background:var(--acc);color:#05140c;border-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.setup{max-width:520px;margin:34px auto}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--fg);padding:11px 12px;border-radius:10px;font-size:15px;font-family:inherit}
+.inp:focus{outline:none;border-color:var(--acc)}
+.inp.small{width:auto;padding:8px 10px}
+.inp.num{width:62px;text-align:center;font-weight:700;font-size:18px}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.btn.primary{background:var(--acc);color:#05140c}
+.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--acc)}
+.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn.small{padding:7px 11px;font-size:13px}
+.btn.block{width:100%;margin-top:18px;padding:13px}
+.games{display:flex;flex-direction:column}
+.game{padding:16px 18px}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.badge{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:1px;padding:4px 10px;border-radius:20px}
+.badge.open{background:rgba(46,232,127,.15);color:var(--acc)}
+.badge.closed{background:rgba(255,92,92,.12);color:var(--red)}
+.closeinfo{font-size:12px;color:var(--muted)}
+.scoreline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.team{display:flex;align-items:center;gap:10px;flex:1}
+.team.right{justify-content:flex-end}
+.tname{font-weight:700;font-size:16px}
+.vs{padding:0 10px;text-align:center;min-width:64px}
+.x{color:var(--muted);font-size:18px}
+.result{font-family:'Anton',sans-serif;font-size:26px;color:var(--gold);white-space:nowrap}
+.result small{font-size:14px;color:var(--muted)}
+.finaltag{text-align:center;font-size:11px;color:var(--gold);letter-spacing:2px;font-family:'Anton',sans-serif;margin-top:4px}
+.flag{width:34px;height:23px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12);display:block}
+.flag.sm{width:26px;height:17px}
+.flagtxt{font-size:11px;opacity:.6;font-weight:700}
+.guessbox{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.guessbox .inp{flex:1;min-width:130px}
+.scoreinputs{display:flex;align-items:center;gap:6px}
+.x2{color:var(--muted);font-weight:700}
+.palpites{margin-top:14px}
+.ph{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.prow{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:var(--bg);margin-bottom:5px;font-size:14px}
+.prow.empty{background:transparent;color:var(--muted);font-style:italic}
+.pname{flex:1;font-weight:600}
+.pscore{font-weight:700;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
+.pts{font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px}
+.pts.p5{background:rgba(255,210,74,.2);color:var(--gold)}
+.pts.p3{background:rgba(46,232,127,.22);color:var(--acc)}
+.pts.p2{background:rgba(46,232,127,.12);color:var(--acc)}
+.pts.p1{background:rgba(120,170,255,.16);color:#9cc0ff}
+.pts.p0{background:rgba(255,255,255,.06);color:var(--muted)}
+.paid{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;border:1px solid transparent;font-family:inherit}
+button.paid{cursor:pointer}
+.paid.no{background:rgba(255,92,92,.13);color:var(--red);border-color:rgba(255,92,92,.4)}
+.paid.yes{background:rgba(46,232,127,.16);color:var(--acc);border-color:rgba(46,232,127,.4)}
+.palp-del{padding:4px 9px;font-size:12px;line-height:1}
+.footnote{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px}
+.tbl th,.tbl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.tbl th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.tbl tr.lead td{background:rgba(255,210,74,.07)}
+.addgrid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-bottom:14px}
+.agrow{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.agteams{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agx{color:var(--muted)}
+.agmeta{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.agfin{color:var(--gold)}
+.agactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.prow2{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.prow2 .pn{flex:1;font-weight:600}
+.addrow{display:flex;gap:8px}
+.addrow .inp{flex:1}
+.row{display:flex;align-items:center}
+.ft{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--acc);color:#05140c;padding:11px 18px;border-radius:12px;font-weight:700;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .15s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-ico{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(46,232,127,.14);margin-bottom:12px}
+.modal h3{font-family:'Anton',sans-serif;font-size:21px;letter-spacing:.5px;margin:0 0 2px;text-transform:uppercase}
+.m-sum{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;text-align:center}
+.m-name{font-weight:700;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.m-score{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.m-score .sc{font-family:'Anton',sans-serif;font-size:24px;color:var(--gold);padding:0 4px}
+.m-warn{display:flex;gap:9px;align-items:flex-start;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.4);color:#ffb4b4;border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.45}
+.m-actions{display:flex;gap:10px;margin-top:18px}
+.m-actions .btn{flex:1;padding:12px}
+.configbox{background:#1a1206;border:1px solid #5a4410;color:#ffe7a8;border-radius:12px;padding:16px;font-size:14px;line-height:1.6}
+code{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:5px;font-size:13px}
+.pixcard .pixrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.pixlabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.pixkey{font-weight:700;font-size:16px;letter-spacing:.5px}
+.pixqr{margin-top:8px}
+.pixqr canvas,.pixqr img{background:#fff;padding:8px;border-radius:8px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px}
+.plan.full{border-color:var(--acc);box-shadow:0 0 0 1px rgba(46,232,127,.22)}
+.plan .pval{font-family:'Anton',sans-serif;font-size:28px;color:var(--acc);line-height:1}
+.plan .ptit{font-weight:700;font-size:13px;margin:4px 0 6px}
+.plan .pdesc{font-size:12.5px;color:var(--muted);line-height:1.45}
+.plan .ptag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;color:#05140c;background:var(--gold);padding:2px 7px;border-radius:10px;margin-bottom:6px}
+@media(max-width:560px){.plans{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .wrap{padding:14px 12px 50px}
+  .addgrid{grid-template-columns:1fr}
+  .title{font-size:22px}
+  .h2{font-size:18px}
+  .game{padding:13px 14px}
+  .tname{font-size:14px}
+  .team{gap:7px}
+  .flag{width:30px;height:20px}
+  .vs{min-width:auto;padding:0 6px}
+  .result{font-size:22px}
+  .scoreline{gap:4px}
+  .tab{padding:8px 11px;font-size:13px}
+  .prow{font-size:13px;gap:7px;padding:6px 8px}
+  .pscore{min-width:44px;font-size:13px}
+  .pts{font-size:11px;padding:2px 6px}
+  .paid{font-size:10px;padding:2px 7px}
+  .pixkey{font-size:14px}
+  .badge{font-size:11px;padding:3px 8px}
+  .closeinfo{font-size:11px}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- DADOS DO BANCO SUPABASE                                               -->
+<!-- ===================================================================== -->
+<script>
+  const SUPABASE_URL = "https://tqbehrbwgbjrzrukjbmo.supabase.co";        // base, SEM /rest/v1/ no final
+  const SUPABASE_KEY = "sb_publishable_fewbUnvN9xsN2iY9uA34sw_1rdUeCNI"; // chave pública (publishable / anon)
+</script>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal-overlay" style="display:none"></div>
+<div class="wrap"><div id="app"></div><div class="ft" id="ft"></div></div>
+
+<script>
+/* ====================== ESTADO ====================== */
+let state = null;        // { pool:{...}, players:[...], games:[...] }
+let guesses = [];        // [{id,game_id,name,name_slug,home,away,ts}]
+let isAdmin = false;
+let showLogin = false;
+let tab = "jogos";
+
+const configured = !SUPABASE_URL.includes("COLE_AQUI") && !SUPABASE_KEY.includes("COLE_AQUI");
+
+/* ====================== PIX (pagamento) — edite aqui se precisar ====================== */
+const PIX_ENABLED = true;
+const PIX_KEY     = "70298569450";  // sua chave Pix (aqui: CPF)
+const PIX_NAME    = "Jose Vicente"; // nome do recebedor
+const PIX_CITY    = "PATOS";        // cidade (sem acento, ate 15 letras)
+const PIX_BANK    = "Nubank";       // so pra exibir
+const PIX_AMOUNT  = "";             // valor fixo, ex.: "20.00" (vazio = pagador digita)
+
+function _emv(id,v){const s=String(v);return id+s.length.toString().padStart(2,"0")+s;}
+function _noAccent(s){return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function _crc16(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF;}}return c.toString(16).toUpperCase().padStart(4,"0");}
+function _pixCode(){
+  const name=(_noAccent(PIX_NAME).toUpperCase().slice(0,25))||"RECEBEDOR";
+  const city=(_noAccent(PIX_CITY).toUpperCase().slice(0,15))||"BRASIL";
+  const mai=_emv("00","br.gov.bcb.pix")+_emv("01",PIX_KEY);
+  let p="";
+  p+=_emv("00","01");
+  p+=_emv("26",mai);
+  p+=_emv("52","0000");
+  p+=_emv("53","986");
+  const _amt=PIX_AMOUNT?Number(String(PIX_AMOUNT).replace(",",".")):0;
+  if(_amt>0) p+=_emv("54",_amt.toFixed(2));
+  p+=_emv("58","BR");
+  p+=_emv("59",name);
+  p+=_emv("60",city);
+  p+=_emv("62",_emv("05","***"));
+  p+="6304";
+  return p+_crc16(p);
+}
+const PIX_BRCODE = PIX_ENABLED ? _pixCode() : "";
+
+function copyVal(text,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent="Copiado ✓";setTimeout(()=>{btn.textContent=o;},1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>toast("Não consegui copiar — copie manualmente."));}
+  else toast("Copie manualmente.");
+}
+function renderPix(){
+  if(!PIX_ENABLED)return "";
+  return `<div class="card pixcard">
+    <h2 class="h2">💸 Como participar & pagamento</h2>
+    <div class="plans">
+      <div class="plan">
+        <div class="pval">R$ 10</div>
+        <div class="ptit">Só a rodada</div>
+        <div class="pdesc">Você palpita nos jogos desta rodada e disputa só a rodada atual.</div>
+      </div>
+      <div class="plan full">
+        <div class="ptag">MAIS COMPLETO</div>
+        <div class="pval">R$ 15</div>
+        <div class="ptit">Rodada + Campeonato</div>
+        <div class="pdesc">Tudo da rodada <b>e</b> entra no campeonato de pontos corridos.</div>
+      </div>
+    </div>
+    <p class="muted small">💡 <b>Pontos corridos:</b> a pontuação de cada rodada vai sendo somada no 🏆 Ranking ao longo de todo o campeonato. Quem paga <b>R$ 15</b> entra nesse ranking geral; quem paga <b>R$ 10</b> joga apenas a rodada atual. Pague o valor da opção escolhida e o organizador marca seu nome como ✓ PAGO.</p>
+    <p class="muted small">Banco: <b>${esc(PIX_BANK)}</b> · Recebedor: <b>${esc(PIX_NAME)}</b></p>
+    <div class="pixrow"><span class="pixlabel">Chave Pix</span><span class="pixkey">${esc(PIX_KEY)}</span><button class="btn ghost small" onclick="copyVal(PIX_KEY,this)">Copiar chave</button></div>
+    <div class="pixrow"><button class="btn primary small" onclick="copyVal(PIX_BRCODE,this)">Copiar código Pix (copia e cola)</button></div>
+    <div id="pixqr" class="pixqr"></div>
+    <p class="muted small">Escaneie o QR Code ou use o "Pix Copia e Cola" no app do banco e digite o valor (R$ 10 ou R$ 15).</p>
+  </div>`;
+}
+function drawPix(){
+  if(!PIX_ENABLED)return;
+  const el=document.getElementById("pixqr");
+  if(!el||el.children.length>0)return;
+  if(typeof QRCode==="undefined"){el.innerHTML='<span class="muted small">(QR indisponível — use o código copia e cola)</span>';return;}
+  try{ new QRCode(el,{text:PIX_BRCODE,width:170,height:170,correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ el.innerHTML='<span class="muted small">(QR indisponível — use o código copia e cola)</span>'; }
+}
+
+/* ====================== PAÍSES ====================== */
+const COUNTRIES = [
+  ["Alemanha","de"],["Arábia Saudita","sa"],["Argélia","dz"],["Argentina","ar"],
+  ["Austrália","au"],["Áustria","at"],["Bélgica","be"],["Bolívia","bo"],
+  ["Brasil","br"],["Camarões","cm"],["Canadá","ca"],["Catar","qa"],
+  ["Chile","cl"],["Colômbia","co"],["Coreia do Sul","kr"],["Costa do Marfim","ci"],
+  ["Costa Rica","cr"],["Croácia","hr"],["Dinamarca","dk"],["Egito","eg"],
+  ["Equador","ec"],["Escócia","gb-sct"],["Eslovênia","si"],["Espanha","es"],
+  ["Estados Unidos","us"],["França","fr"],["Gana","gh"],["Haiti","ht"],["Holanda","nl"],
+  ["Inglaterra","gb-eng"],["Irã","ir"],["Itália","it"],["Japão","jp"],
+  ["Marrocos","ma"],["México","mx"],["Nigéria","ng"],["Noruega","no"],
+  ["Panamá","pa"],["Paraguai","py"],["Peru","pe"],["Polônia","pl"],
+  ["Portugal","pt"],["Senegal","sn"],["Sérvia","rs"],["Suíça","ch"],
+  ["Tunísia","tn"],["Turquia","tr"],["Uruguai","uy"],["País de Gales","gb-wls"],
+];
+const codeByName = Object.fromEntries(COUNTRIES.map(c=>[c[0],c[1]]));
+
+/* ====================== HELPERS ====================== */
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function slug(s){return (s||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");}
+function val(id){const e=document.getElementById(id);return e?e.value:"";}
+function flag(code,name,sm){
+  if(!code) return `<span class="flagtxt">${esc((name||"?").slice(0,3).toUpperCase())}</span>`;
+  return `<img class="flag${sm?' sm':''}" src="https://flagcdn.com/w80/${code}.png" alt="${esc(name)}" onerror="this.outerHTML='<span class=\\'flagtxt\\'>${esc((name||'?').slice(0,3).toUpperCase())}</span>'">`;
+}
+function isOpen(g){return new Date(g.closeISO).getTime() > Date.now();}
+function fmtDT(s){const d=new Date(s);if(isNaN(d))return esc(s);return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function relClose(g){
+  const ms=new Date(g.closeISO).getTime()-Date.now();
+  if(ms<=0)return null;
+  const m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);
+  if(d>0)return `${d}d ${h%24}h`;
+  if(h>0)return `${h}h ${m%60}min`;
+  return `${m}min`;
+}
+function getPlayer(s){return (state.players||[]).find(p=>slug(p.name)===s);}
+
+/* ---- PONTUAÇÃO: 5 exato / 3 placar do vencedor / 2 vencedor / 1 placar do perdedor ---- */
+function pointsFor(gs,g){
+  if(!g.finished||g.hr==null||g.ar==null)return null;
+  const gh=+gs.home,ga=+gs.away,rh=+g.hr,ra=+g.ar;
+  if(gh===rh&&ga===ra)return 5;                 // placar exato
+  const ro=Math.sign(rh-ra), go=Math.sign(gh-ga);
+  if(ro===go){                                   // acertou o resultado
+    if(ro!==0){                                  // jogo decidido
+      const winReal = ro>0?rh:ra, winGuess = ro>0?gh:ga;
+      if(winGuess===winReal) return 3;           // acertou placar do vencedor
+      return 2;                                  // acertou o vencedor, errou placares
+    }
+    return 2;                                    // empate correto (sem placar exato)
+  }
+  // errou o resultado: 1 pt se acertou o número de gols de pelo menos um dos times
+  if(gh===rh || ga===ra) return 1;
+  return 0;
+}
+function ptLabel(pt){return pt===5?'🎯 5 pts':pt===3?'3 pts':pt===2?'2 pts':pt===1?'1 pt':'0 pt';}
+
+let toastTimer;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2800);}
+function uiConfirm(o){
+  o=o||{};
+  return new Promise(resolve=>{
+    const ov=document.getElementById("modal");
+    ov.innerHTML=`<div class="modal">
+      <div class="modal-ico">${o.icon||"⚠️"}</div>
+      <h3>${esc(o.title||"Confirmar")}</h3>
+      ${o.bodyHtml||""}
+      <div class="m-actions">
+        <button class="btn ghost" id="mCancel">${esc(o.cancelLabel||"Cancelar")}</button>
+        <button class="btn ${o.danger?'danger':'primary'}" id="mOk">${esc(o.confirmLabel||"Confirmar")}</button>
+      </div>
+    </div>`;
+    ov.style.display="flex";
+    const close=v=>{ov.style.display="none";ov.innerHTML="";document.removeEventListener("keydown",onKey);resolve(v);};
+    const onKey=e=>{if(e.key==="Escape")close(false);else if(e.key==="Enter")close(true);};
+    document.getElementById("mCancel").onclick=()=>close(false);
+    document.getElementById("mOk").onclick=()=>close(true);
+    ov.onclick=e=>{if(e.target===ov)close(false);};
+    document.addEventListener("keydown",onKey);
+    setTimeout(()=>{const b=document.getElementById("mOk");if(b)b.focus();},30);
+  });
+}
+
+/* ====================== API (Supabase REST) ====================== */
+function api(path,opts){
+  opts=opts||{};
+  return fetch(SUPABASE_URL+"/rest/v1/"+path,Object.assign({},opts,{
+    headers:Object.assign({
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+SUPABASE_KEY,
+      "Content-Type":"application/json"
+    },opts.headers||{})
+  }));
+}
+async function loadData(){
+  try{
+    const [sr,gr]=await Promise.all([
+      api("bolao_state?id=eq.state&select=data"),
+      api("bolao_guesses?select=*&order=name.asc")
+    ]);
+    const srows=sr.ok?await sr.json():[];
+    state=(srows&&srows[0])?srows[0].data:null;
+    if(state){ state.players = state.players || []; state.games = state.games || []; state.paid = state.paid || {}; }
+    guesses=gr.ok?await gr.json():[];
+  }catch(e){toast("Erro de conexão. Confira a configuração/internet.");}
+}
+async function saveState(){
+  await api("bolao_state?id=eq.state",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({data:state,updated_at:new Date().toISOString()})});
+}
+
+/* ====================== AÇÕES ====================== */
+async function createPool(){
+  const name=val("setupName").trim(),pass=val("setupPass").trim(),reveal=val("setupReveal");
+  if(!name||!pass)return toast("Preencha nome e senha.");
+  const data={pool:{poolName:name,adminPass:pass,revealMode:reveal},players:[],games:[],paid:{}};
+  const res=await api("bolao_state",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:"state",data})});
+  if(res.status===409){await loadData();toast("Esse bolão já existe — carregando.");render();return;}
+  if(!res.ok){toast("Erro ao criar ("+res.status+"). Verifique a configuração.");return;}
+  await loadData();isAdmin=true;tab="admin";render();
+}
+function toggleLogin(){showLogin=!showLogin;render();if(showLogin)setTimeout(()=>{const e=document.getElementById("loginPass");if(e)e.focus();},50);}
+function adminTry(){const p=val("loginPass");if(p===state.pool.adminPass){isAdmin=true;showLogin=false;tab="admin";render();}else toast("Senha incorreta.");}
+function logout(){isAdmin=false;tab="jogos";render();}
+
+/* participantes */
+async function addPlayer(){
+  const n=val("newPlayer").trim();
+  if(!n)return toast("Digite o nome do participante.");
+  state.players=state.players||[];
+  if(state.players.some(p=>slug(p.name)===slug(n)))return toast("Esse participante já existe.");
+  state.players.push({id:"pl_"+Date.now()+"_"+Math.floor(Math.random()*1000),name:n,paid:false});
+  await saveState();toast("Participante adicionado ✓");render();
+}
+async function removePlayer(id){
+  if(!confirm("Remover este participante? Os palpites que ele já fez continuam salvos."))return;
+  state.players=(state.players||[]).filter(p=>p.id!==id);
+  await saveState();render();
+}
+function paidKey(gameId,nameSlug){return gameId+"|"+nameSlug;}
+function isPaid(gameId,nameSlug){return !!(state.paid&&state.paid[paidKey(gameId,nameSlug)]);}
+async function togglePaid(gameId,nameSlug){
+  state.paid=state.paid||{};
+  const k=paidKey(gameId,nameSlug);
+  if(state.paid[k]) delete state.paid[k]; else state.paid[k]=true;
+  await saveState();render();
+}
+
+/* jogos */
+async function addGame(){
+  const hn=val("admHome"),an=val("admAway"),close=val("admClose");
+  if(!close)return toast("Defina data e hora de fechamento.");
+  if(hn===an)return toast("Escolha seleções diferentes.");
+  if(new Date(close).getTime()<=Date.now()){
+    if(!confirm("A data/hora de fechamento está no passado — o jogo já vai entrar FECHADO e ninguém poderá palpitar. Adicionar mesmo assim?"))return;
+  }
+  const g={id:"gm_"+Date.now()+"_"+Math.floor(Math.random()*1000),homeName:hn,homeCode:codeByName[hn],awayName:an,awayCode:codeByName[an],closeISO:close,hr:null,ar:null,finished:false};
+  state.games.push(g);await saveState();toast("Jogo adicionado ✓");render();
+}
+async function saveResult(id){
+  const hr=val("hr_"+id),ar=val("ar_"+id);
+  state.games=state.games.map(g=>g.id===id?Object.assign({},g,{hr:hr===""?0:+hr,ar:ar===""?0:+ar,finished:true}):g);
+  await saveState();toast("Resultado salvo · partida encerrada ✓");render();
+}
+async function reopenGame(id){
+  state.games=state.games.map(g=>g.id===id?Object.assign({},g,{finished:false,hr:null,ar:null}):g);
+  await saveState();render();
+}
+async function deleteGame(id){
+  if(!confirm("Apagar este jogo e todos os palpites dele?"))return;
+  await api("bolao_guesses?game_id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+  state.games=state.games.filter(g=>g.id!==id);await saveState();await loadData();toast("Jogo removido.");render();
+}
+async function deleteGuess(id){
+  if(!confirm("Remover este palpite? Se o jogo ainda estiver aberto, a pessoa poderá palpitar de novo."))return;
+  const res=await api("bolao_guesses?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=representation"}});
+  let removed=[]; try{ removed=await res.json(); }catch(e){}
+  if(!res.ok){toast("Erro ao remover ("+res.status+").");return;}
+  if(!removed||removed.length===0){toast("Não removeu. Falta liberar a exclusão no banco — rode o SQL.");return;}
+  toast("Palpite removido.");await loadData();render();
+}
+async function setReveal(v){state.pool.revealMode=v;await saveState();render();}
+
+async function submitGuess(id){
+  const g=state.games.find(x=>x.id===id);if(!g)return;
+  if(g.finished||!isOpen(g))return toast("Mercado fechado para este jogo.");
+  const nm=val("player_"+id).trim(),hRaw=val("h_"+id),aRaw=val("a_"+id);
+  if(!nm)return toast("Selecione seu nome na lista.");
+  if(hRaw===""||aRaw==="")return toast("Preencha o placar dos dois times.");
+  const h=Math.floor(Math.abs(Number(hRaw))), a=Math.floor(Math.abs(Number(aRaw)));
+  if(!Number.isFinite(h)||!Number.isFinite(a)||h>99||a>99)return toast("Placar inválido. Use números de 0 a 99.");
+  const _ok=await uiConfirm({
+    icon:"⚽",
+    title:"Confirmar palpite",
+    confirmLabel:"Confirmar palpite",
+    bodyHtml:`<div class="m-sum">
+      <div class="m-name">${esc(nm)}</div>
+      <div class="m-score">${flag(g.homeCode,g.homeName,true)}<span>${esc(g.homeName)}</span><span class="sc">${h} × ${a}</span><span>${esc(g.awayName)}</span>${flag(g.awayCode,g.awayName,true)}</div>
+    </div>
+    <div class="m-warn"><span style="font-size:16px">⚠️</span><span>Confira bem: depois de confirmar <b>não dá pra trocar</b> o nome nem o placar.</span></div>`
+  });
+  if(!_ok)return;
+  const body={game_id:id,name:nm,name_slug:slug(nm),home:h,away:a};
+  const res=await api("bolao_guesses",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
+  if(res.status===409)return toast("Você já palpitou neste jogo. Só vale 1 palpite!");
+  if(!res.ok)return toast("Erro ao enviar ("+res.status+").");
+  toast("Palpite registrado! 🎯");await loadData();render();
+}
+function exportData(){
+  const data={state,guesses,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="bolao_backup_"+Date.now()+".json";a.click();URL.revokeObjectURL(url);
+}
+
+/* ====================== RANKING ====================== */
+function guessesFor(id){return guesses.filter(g=>g.game_id===id);}
+function buildRanking(){
+  const map={};
+  state.games.forEach(g=>{
+    guessesFor(g.id).forEach(gs=>{
+      const p=pointsFor(gs,g);if(p==null)return;
+      const k=slug(gs.name);
+      if(!map[k])map[k]={name:gs.name,pts:0,exact:0,games:0};
+      map[k].pts+=p;map[k].games+=1;if(p===5)map[k].exact+=1;
+    });
+  });
+  return Object.values(map).sort((a,b)=>b.pts-a.pts||b.exact-a.exact);
+}
+
+/* ====================== RENDER ====================== */
+function render(){
+  const app=document.getElementById("app");
+  const ft=document.getElementById("ft");
+  ft.textContent="";
+  if(!configured){app.innerHTML=renderConfigNeeded();return;}
+  if(!state){app.innerHTML=renderSetup();return;}
+  app.innerHTML=renderMain();drawPix();
+}
+
+function renderConfigNeeded(){
+  return `<div class="card setup">
+    <div class="kicker">FALTA 1 PASSO</div>
+    <h1 class="title">Configurar o banco</h1>
+    <div class="configbox">
+      Abra o arquivo <code>index.html</code> num editor de texto e cole, no topo, os 2 dados do seu Supabase
+      (a <code>URL</code> e a chave pública) nos lugares marcados. Depois salve e suba o arquivo de novo. 🙂
+    </div>
+  </div>`;
+}
+
+function renderSetup(){
+  return `<div class="card setup">
+    <div class="kicker">PRIMEIRO ACESSO</div>
+    <h1 class="title" style="margin-bottom:4px">Criar o bolão</h1>
+    <p class="muted">Configure uma vez. Depois é só mandar o link pra galera.</p>
+    <label class="lbl">Nome do bolão</label>
+    <input class="inp" id="setupName" placeholder="Ex.: Bolão da Copa - Empresa X">
+    <label class="lbl">Senha de admin (só você usa)</label>
+    <input class="inp" id="setupPass" type="password" placeholder="crie uma senha">
+    <label class="lbl">Quando mostrar os palpites dos outros?</label>
+    <select class="inp" id="setupReveal">
+      <option value="afterClose">Só depois que o jogo fechar (recomendado)</option>
+      <option value="always">Sempre visível (transparência total)</option>
+    </select>
+    <button class="btn primary block" onclick="createPool()">Criar bolão →</button>
+  </div>`;
+}
+
+function renderMain(){
+  const p=state.pool;
+  let head=`<header class="hd">
+    <div><div class="kicker">BOLÃO ⚽</div><h1 class="title">${esc(p.poolName)}</h1></div>
+    <div class="hd-actions">
+      <button class="btn ghost" onclick="refresh()">↻ Atualizar</button>
+      ${isAdmin?`<button class="btn ghost" onclick="logout()">Sair do admin</button>`
+        :showLogin?`<input class="inp small" id="loginPass" type="password" placeholder="senha admin" onkeydown="if(event.key==='Enter')adminTry()">
+            <button class="btn primary small" onclick="adminTry()">OK</button>
+            <button class="btn ghost small" onclick="toggleLogin()">✕</button>`
+        :`<button class="btn ghost" onclick="toggleLogin()">⚙ Admin</button>`}
+    </div></header>`;
+
+  let tabs=`<nav class="tabs">
+    <button class="tab ${tab==='jogos'?'on':''}" onclick="setTab('jogos')">Jogos & Palpites</button>
+    <button class="tab ${tab==='rank'?'on':''}" onclick="setTab('rank')">🏆 Ranking</button>
+    ${isAdmin?`<button class="tab ${tab==='admin'?'on':''}" onclick="setTab('admin')">⚙ Admin</button>`:""}
+  </nav>`;
+
+  let body="";
+  if(tab==="jogos")body=renderGames();
+  else if(tab==="rank")body=renderRanking();
+  else if(tab==="admin"&&isAdmin)body=renderAdmin();
+  return head+tabs+body;
+}
+
+function renderGames(){
+  const pix=renderPix();
+  if(state.games.length===0)
+    return pix+`<div class="empty">Nenhum jogo cadastrado ainda. ${isAdmin?"Vá em ⚙ Admin para adicionar.":"Aguarde o organizador adicionar os jogos."}</div>`;
+  const cards=state.games.map(renderGameCard).join("");
+  const note=state.pool.revealMode==="always"
+    ? "⚖️ Modo transparente total: todos os palpites ficam visíveis o tempo todo."
+    : "⚖️ Os palpites de cada jogo ficam ocultos até o mercado fechar (no horário do jogo). Aí tudo é revelado pra todos.";
+  return pix+`<div class="games">${cards}<p class="footnote">${note}</p></div>`;
+}
+
+function renderGameCard(g){
+  const open=isOpen(g);
+  const canBet = open && !g.finished;
+  const reveal = state.pool.revealMode==="always" || !open || g.finished;
+  const cd = canBet?relClose(g):null;
+  const closeinfo = canBet ? ('fecha em <b>'+cd+'</b> · '+fmtDT(g.closeISO))
+                  : g.finished ? 'encerrado pelo organizador'
+                  : ('fechou '+fmtDT(g.closeISO));
+  const ps=guessesFor(g.id).slice().sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const palp=ps.map(p=>{
+    const pt=pointsFor(p,g);
+    const ptHtml=pt==null?"":`<span class="pts p${pt}">${ptLabel(pt)}</span>`;
+    const ns=slug(p.name);
+    const paidNow=isPaid(g.id,ns);
+    const cls=paidNow?"paid yes":"paid no";
+    const lbl=paidNow?"✓ PAGO":"✗ NÃO PAGO";
+    const paidHtml=isAdmin
+      ? `<button class="${cls}" title="Marcar pago/não pago neste jogo" onclick="togglePaid('${g.id}','${ns}')">${lbl}</button>`
+      : `<span class="${cls}">${lbl}</span>`;
+    const removeBtn=isAdmin?`<button class="btn danger small palp-del" title="Remover este palpite" onclick="deleteGuess('${p.id}')">✕</button>`:"";
+    return `<div class="prow"><span class="pname">${esc(p.name)}</span>${paidHtml}${removeBtn}<span class="pscore">${reveal?(p.home+" × "+p.away):"• •"}</span>${ptHtml}</div>`;
+  }).join("");
+
+  let formHtml="";
+  if(canBet){
+    if((state.players||[]).length===0){
+      formHtml=`<div class="guessbox"><span class="muted small">O organizador ainda não cadastrou os participantes.</span></div>`;
+    }else{
+      const opts=state.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(pl=>`<option value="${esc(pl.name)}">${esc(pl.name)}</option>`).join("");
+      formHtml=`<div class="guessbox">
+        <select class="inp" id="player_${g.id}"><option value="">— escolha seu nome —</option>${opts}</select>
+        <div class="scoreinputs">
+          <input class="inp num" id="h_${g.id}" type="number" min="0" inputmode="numeric">
+          <span class="x2">×</span>
+          <input class="inp num" id="a_${g.id}" type="number" min="0" inputmode="numeric">
+        </div>
+        <button class="btn primary" onclick="submitGuess('${g.id}')">Palpitar</button>
+      </div>`;
+    }
+  }
+
+  return `<div class="card game">
+    <div class="game-top">
+      <span class="badge ${canBet?'open':'closed'}">${g.finished?'ENCERRADO':(open?'● ABERTO':'FECHADO')}</span>
+      <span class="closeinfo">${closeinfo}</span>
+    </div>
+    <div class="scoreline">
+      <div class="team">${flag(g.homeCode,g.homeName)}<span class="tname">${esc(g.homeName)}</span></div>
+      <div class="vs">${g.finished?('<span class="result">'+g.hr+' <small>x</small> '+g.ar+'</span>'):'<span class="x">×</span>'}</div>
+      <div class="team right"><span class="tname">${esc(g.awayName)}</span>${flag(g.awayCode,g.awayName)}</div>
+    </div>
+    ${g.finished?'<div class="finaltag">RESULTADO FINAL</div>':''}
+    ${formHtml}
+    <div class="palpites">
+      <div class="ph">${ps.length} palpite${ps.length===1?'':'s'}${(!reveal&&ps.length>0)?' (placar oculto até fechar)':''}</div>
+      ${palp||'<div class="prow empty">Ninguém palpitou ainda. Seja o primeiro!</div>'}
+    </div>
+  </div>`;
+}
+
+function renderRanking(){
+  const r=buildRanking();
+  const fin=state.games.filter(g=>g.finished).length;
+  let rows=r.map((x,i)=>`<tr class="${i===0?'lead':''}"><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)}</td><td>${esc(x.name)}</td><td><b>${x.pts}</b></td><td>${x.exact}</td><td>${x.games}</td></tr>`).join("");
+  return `<div class="card">
+    <h2 class="h2">🏆 Ranking</h2>
+    <p class="muted small">Pontuação: <b>5</b> placar exato · <b>3</b> placar do vencedor · <b>2</b> acertou o vencedor · <b>1</b> errou o vencedor mas acertou o gol de um dos times · <b>empate:</b> acertar que empatou (sem o placar) = 2 pts. (${fin} de ${state.games.length} jogos com resultado)</p>
+    ${r.length===0?'<div class="empty">O ranking aparece quando você (admin) lançar o resultado dos jogos.</div>'
+      :`<table class="tbl"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th>Exatos</th><th>Jogos</th></tr></thead><tbody>${rows}</tbody></table>`}
+  </div>`;
+}
+
+function renderAdmin(){
+  const players=(state.players||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const playersHtml = players.length===0
+    ? '<div class="empty">Nenhum participante ainda. Cadastre a galera abaixo.</div>'
+    : `<div class="plist">${players.map(pl=>`
+        <div class="prow2">
+          <span class="pn">${esc(pl.name)}</span>
+          <button class="btn ghost small" onclick="removePlayer('${pl.id}')">✕</button>
+        </div>`).join("")}</div>`;
+
+  const opts=COUNTRIES.map(c=>`<option>${c[0]}</option>`).join("");
+  const manage=state.games.length===0?'<div class="empty">Nenhum jogo ainda.</div>':state.games.map(g=>`
+    <div class="agrow">
+      <div class="agteams">${flag(g.homeCode,g.homeName,true)} ${esc(g.homeName)} <span class="agx">×</span> ${esc(g.awayName)} ${flag(g.awayCode,g.awayName,true)}</div>
+      <div class="agmeta">${fmtDT(g.closeISO)} ${g.finished?('<b class="agfin">· FINAL '+g.hr+'×'+g.ar+'</b>'):''}</div>
+      <div class="agactions">
+        <input class="inp num" id="hr_${g.id}" type="number" min="0" value="${g.hr==null?'':g.hr}" placeholder="-">
+        <span class="x2">×</span>
+        <input class="inp num" id="ar_${g.id}" type="number" min="0" value="${g.ar==null?'':g.ar}" placeholder="-">
+        <button class="btn primary small" onclick="saveResult('${g.id}')">Salvar e encerrar</button>
+        ${g.finished?`<button class="btn ghost small" onclick="reopenGame('${g.id}')">Reabrir</button>`:''}
+        <button class="btn danger small" onclick="deleteGame('${g.id}')">Apagar</button>
+      </div>
+    </div>`).join("");
+
+  return `<div>
+    <div class="card">
+      <h2 class="h2">Participantes</h2>
+      <p class="muted small">Só quem está nesta lista pode palpitar (cada um escolhe o nome num menu). O pagamento é por jogo: marque <b>PAGO</b> direto no palpite de cada jogo, na aba Jogos & Palpites.</p>
+      <div class="addrow">
+        <input class="inp" id="newPlayer" placeholder="nome do participante" onkeydown="if(event.key==='Enter')addPlayer()">
+        <button class="btn primary" onclick="addPlayer()">+ Adicionar</button>
+      </div>
+      ${playersHtml}
+    </div>
+    <div class="card">
+      <h2 class="h2">Adicionar jogo</h2>
+      <div class="addgrid">
+        <div><label class="lbl">Mandante</label><select class="inp" id="admHome">${opts}</select></div>
+        <div><label class="lbl">Visitante</label><select class="inp" id="admAway">${opts}</select></div>
+        <div><label class="lbl">Fecha em (data/hora do jogo)</label><input class="inp" id="admClose" type="datetime-local"></div>
+      </div>
+      <button class="btn primary" onclick="addGame()">+ Adicionar jogo</button>
+    </div>
+    <div class="card">
+      <h2 class="h2">Gerenciar jogos & lançar resultados</h2>${manage}
+    </div>
+    <div class="card">
+      <h2 class="h2">Configurações</h2>
+      <label class="lbl">Exibição dos palpites</label>
+      <select class="inp" id="revealSel" onchange="setReveal(this.value)">
+        <option value="afterClose" ${state.pool.revealMode==='afterClose'?'selected':''}>Ocultar até o jogo fechar (recomendado)</option>
+        <option value="always" ${state.pool.revealMode==='always'?'selected':''}>Sempre visível (transparência total)</option>
+      </select>
+      <div class="row" style="margin-top:16px;gap:10px"><button class="btn ghost" onclick="exportData()">⬇ Baixar backup (JSON)</button></div>
+    </div>
+  </div>`;
+}
+
+function setTab(t){tab=t;render();}
+async function refresh(){await loadData();render();toast("Atualizado");}
+
+/* ====================== INIT ====================== */
+async function init(){
+  if(configured){await loadData();}
+  render();
+  setInterval(async()=>{
+    if(!configured)return;
+    const a=document.activeElement;
+    if(a&&(a.tagName==="INPUT"||a.tagName==="SELECT"))return;
+    await loadData();render();
+  },15000);
+}
+init();
+</script>
+</body>
+</html>
